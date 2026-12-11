@@ -480,6 +480,50 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);margin-top:5
 .skel{aspect-ratio:2/3;border-radius:16px;background:linear-gradient(110deg,rgba(255,255,255,.05) 40%,rgba(255,255,255,.13) 50%,rgba(255,255,255,.05) 60%);background-size:220% 100%;animation:skel 1.3s linear infinite}
 @keyframes skel{from{background-position:130% 0}to{background-position:-90% 0}}
 
+
+/* ---------- Cloud storage ---------- */
+.cloud-tag{
+  position:absolute;top:10px;left:10px;z-index:2;padding:4px 10px;border-radius:999px;
+  background:linear-gradient(135deg,#0ea5c6,#0369a1);color:#fff;font-size:11px;font-weight:900;letter-spacing:1.4px;text-transform:uppercase;
+  box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.35);
+}
+.admin-thumb .cloud-tag{top:4px;left:4px;padding:2px 6px;font-size:8.5px}
+.note-cloud{
+  background:linear-gradient(135deg,rgba(47,214,122,.14),rgba(14,165,198,.07));
+  box-shadow:inset 0 0 0 1px rgba(47,214,122,.38);color:#c9f5dc;
+}
+.note-cloud svg{color:var(--green)}
+.dest-panel{margin-bottom:28px}
+.dest-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.dest-option{
+  text-align:left;padding:20px;border-radius:18px;color:#fff;position:relative;
+  background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--line);transition:.25s ease;
+}
+.dest-option:hover{background:rgba(255,255,255,.07)}
+.dest-option.active{
+  background:linear-gradient(160deg,rgba(229,9,20,.18),rgba(14,165,198,.08));
+  box-shadow:inset 0 0 0 1.5px rgba(255,46,62,.65),0 16px 40px rgba(229,9,20,.18);
+}
+.dest-option b{display:block;font-size:16.5px;margin-bottom:6px;padding-right:96px}
+.dest-option span{display:block;color:var(--muted);font-size:13.5px;line-height:1.55;font-weight:600}
+.dest-badge{
+  position:absolute;top:16px;right:16px;padding:4px 10px;border-radius:999px;
+  background:linear-gradient(135deg,#0ea5c6,#0369a1);color:#fff;font-size:10.5px;font-weight:900;letter-spacing:1.2px;text-transform:uppercase;
+}
+.dest-badge.local{background:rgba(255,255,255,.12);color:var(--muted)}
+.key-wrap{margin-top:22px;padding-top:22px;border-top:1px solid var(--line)}
+.key-row{display:flex;gap:12px;flex-wrap:wrap}
+.key-row .input{flex:1 1 280px}
+.key-help{color:var(--muted);font-size:13.5px;line-height:1.6;margin:12px 0 0;font-weight:600}
+.key-help a{color:#7dd3fc;text-decoration:underline;text-underline-offset:3px}
+.key-status{font-size:13.5px;font-weight:800;margin:10px 0 0;color:var(--faint)}
+.key-status.saved{color:var(--green)}
+@media (max-width:620px){
+  .dest-grid{grid-template-columns:1fr}
+  .dest-option b{padding-right:0}
+  .dest-badge{position:static;display:inline-block;margin-bottom:10px}
+}
+
 /* ---------- Mobile bottom nav ---------- */
 .bottom-nav{display:none}
 @media (max-width:900px){
@@ -660,13 +704,40 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);margin-top:5
     <div class="wrap page">
       <div class="page-head">
         <h1 id="uploadTitle">UPLOAD <span class="accent">MOVIE</span></h1>
-        <p>Add a new movie to SarkarFlix. Fill in the details, drop the movie file, and it appears on the Home page right away.</p>
+        <p>Add a new movie to SarkarFlix. Choose Cloud Upload and every visitor can watch it, or keep it in this browser only.</p>
       </div>
-      <div class="note">
+      <div class="note note-cloud">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg>
-        <span>Uploaded movies are saved in this browser. Cloud storage connection is the next step for public streaming.</span>
+        <span><b>Cloud storage connected — cloud uploads are visible to everyone.</b> Local uploads stay in this browser only.</span>
       </div>
       <form id="uploadForm" novalidate>
+        <div class="panel dest-panel">
+          <h2>Where should this movie go?</h2>
+          <p class="panel-sub">Cloud Upload is the main option — the movie is stored online and visible to all visitors.</p>
+          <div class="dest-grid" role="group" aria-label="Upload destination">
+            <button type="button" class="dest-option active" id="destCloudBtn" aria-pressed="true">
+              <span class="dest-badge">Recommended</span>
+              <b>Cloud Upload (visible to everyone)</b>
+              <span>Uploads the movie and poster to cloud storage. Anyone who opens SarkarFlix can see and watch it.</span>
+            </button>
+            <button type="button" class="dest-option" id="destLocalBtn" aria-pressed="false">
+              <span class="dest-badge local">Private</span>
+              <b>This Browser Only</b>
+              <span>Saves the movie only in this browser on this device. Other visitors will not see it.</span>
+            </button>
+          </div>
+          <div class="key-wrap" id="cloudKeyWrap">
+            <div class="field" style="margin-bottom:0">
+              <label for="cloudKey">Cloud Storage Key</label>
+              <div class="key-row">
+                <input class="input" id="cloudKey" type="password" placeholder="Paste your Hugging Face write token (hf_...)" autocomplete="off" spellcheck="false">
+                <button type="button" class="btn btn-ghost btn-sm" id="cloudKeyClear">Remove Key</button>
+              </div>
+              <p class="key-help">Create a free write token at <a href="https://huggingface.co/settings/tokens" target="_blank" rel="noopener">huggingface.co/settings/tokens</a> and paste it here. It is saved only in this browser.</p>
+              <p class="key-status" id="cloudKeyStatus"></p>
+            </div>
+          </div>
+        </div>
         <div class="upload-grid">
           <div class="panel">
             <h2>Movie File</h2>
@@ -766,9 +837,9 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);margin-top:5
         <h1>ADMIN <span class="accent">PANEL</span></h1>
         <p>Manage every movie on SarkarFlix — add, edit, delete, and see how many times each movie was watched.</p>
       </div>
-      <div class="note">
+      <div class="note note-cloud">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg>
-        <span>Uploaded movies are saved in this browser. Cloud storage connection is the next step for public streaming.</span>
+        <span><b>Cloud storage connected — cloud uploads are visible to everyone.</b> Local uploads stay in this browser only.</span>
       </div>
       <div class="stats-grid" id="adminStats"></div>
       <div class="toolbar">
@@ -857,6 +928,15 @@ var SAMPLES = [
 ];
 
 var movies = [];
+var localMovies = [];
+var cloudMovies = [];
+var uploadDestination = "cloud";
+var HF_DATASET = "marshaad/sarkarflix-movies";
+var HF_RESOLVE_BASE = "https://huggingface.co/datasets/" + HF_DATASET + "/resolve/main/";
+var HF_CATALOG_URL = HF_RESOLVE_BASE + "catalog.json";
+var HF_API_BASE = "https://huggingface.co/api/datasets/" + HF_DATASET;
+var HF_LFS_BATCH_URL = "https://huggingface.co/datasets/" + HF_DATASET + ".git/info/lfs/objects/batch";
+var TOKEN_STORAGE_KEY = "sarkarflix-cloud-key";
 var currentView = "home";
 var editingId = null;
 var pendingMovieFile = null;
@@ -898,8 +978,64 @@ function dbDelete(id){ return dbTx("movies","readwrite",function(s){ return s.de
 function dbGetMeta(key){ return dbTx("meta","readonly",function(s){ return s.get(key); }); }
 function dbPutMeta(key,value){ return dbTx("meta","readwrite",function(s){ return s.put({key:key,value:value}); }); }
 
+function resolveCloudPath(path){
+  if(!path) return "";
+  var value = String(path).trim();
+  if(/^https?:\/\//i.test(value)) return value;
+  return HF_RESOLVE_BASE + value.replace(/^\/+/, "");
+}
+function normalizeCloudMovie(entry, index){
+  if(!entry || typeof entry !== "object") return null;
+  var title = String(entry.title || "").trim();
+  var videoUrl = resolveCloudPath(entry.video || entry.videoUrl || "");
+  if(!title || !videoUrl) return null;
+  var added = entry.addedAt != null ? entry.addedAt : entry.createdAt;
+  var createdAt = typeof added === "number" ? (added < 1000000000000 ? added * 1000 : added) : Date.parse(added);
+  if(!createdAt || isNaN(createdAt)) createdAt = Date.now();
+  var videoPath = String(entry.video || "");
+  return {
+    id: String(entry.id || ("cloud-" + index + "-" + title.toLowerCase().replace(/[^a-z0-9]+/g, "-"))),
+    title: title,
+    description: String(entry.description || ""),
+    category: String(entry.category || "Drama"),
+    year: parseInt(entry.year, 10) || new Date().getFullYear(),
+    language: String(entry.language || "English"),
+    quality: String(entry.quality || "1080p"),
+    subtitles: String(entry.subtitles || "None"),
+    posterPath: resolveCloudPath(entry.poster || entry.posterPath || ""),
+    videoUrl: videoUrl,
+    fileName: videoPath.split("/").pop() || title,
+    fileSize: Number(entry.fileSize || entry.size || 0) || 0,
+    views: Number(entry.views || 0) || 0,
+    createdAt: createdAt,
+    sample: false,
+    cloud: true
+  };
+}
+function mergeMovies(){
+  var byId = {};
+  localMovies.forEach(function(m){ byId[m.id] = m; });
+  cloudMovies.forEach(function(m){ byId[m.id] = m; });
+  movies = Object.keys(byId).map(function(id){ return byId[id]; })
+    .sort(function(a,b){ return b.createdAt - a.createdAt; });
+}
+function fetchCloudCatalogRaw(){
+  return fetch(HF_CATALOG_URL + "?t=" + Date.now(), {cache:"no-store"}).then(function(resp){
+    if(resp.status === 404) return {movies:[]};
+    if(!resp.ok) throw new Error("Cloud catalog could not be loaded (HTTP " + resp.status + ").");
+    return resp.json();
+  }).then(function(data){
+    if(!data || !Array.isArray(data.movies)) return {movies:[]};
+    return data;
+  });
+}
+function fetchCloudMovies(){
+  return fetchCloudCatalogRaw().then(function(data){
+    return data.movies.map(normalizeCloudMovie).filter(Boolean);
+  });
+}
 function loadMovies(){
-  return dbGetMeta("seeded").then(function(seeded){
+  var localPromise = dbGetMeta("seeded").then(function(seeded){
     if(seeded && seeded.value) return null;
     var chain = Promise.resolve();
     SAMPLES.forEach(function(m){ chain = chain.then(function(){ return dbPut(m); }); });
@@ -907,12 +1043,25 @@ function loadMovies(){
   }).then(function(){
     return dbGetAll();
   }).then(function(all){
-    movies = (all || []).sort(function(a,b){ return b.createdAt - a.createdAt; });
+    localMovies = (all || []).filter(function(m){ return !m.cloud; });
   }).catch(function(err){
     /* Storage unavailable (private mode etc.) — still show samples for this session. */
-    movies = SAMPLES.slice();
-    showToast("Browser storage is unavailable here, so uploads cannot be saved in this session.", true);
+    localMovies = SAMPLES.slice();
+    showToast("Browser storage is unavailable here, so local uploads cannot be saved in this session.", true);
+  }).then(function(){
+    mergeMovies();
+    if(typeof renderAll === "function") renderAll();
   });
+  var cloudPromise = fetchCloudMovies().then(function(list){
+    cloudMovies = list;
+  }).catch(function(err){
+    /* Cloud unreachable — samples and local uploads keep working. */
+    cloudMovies = [];
+  }).then(function(){
+    mergeMovies();
+    if(typeof renderAll === "function") renderAll();
+  });
+  return Promise.all([localPromise, cloudPromise]);
 }
 
 /* ---------- Helpers ---------- */
@@ -951,6 +1100,7 @@ function cardHtml(movie){
     + '<span class="poster" style="display:block">'
     +   posterHtml(movie)
     +   (movie.sample ? '<span class="sample-tag">Sample</span>' : '')
+    +   (movie.cloud ? '<span class="cloud-tag">Cloud</span>' : '')
     +   '<span class="quality-tag">'+esc(movie.quality)+'</span>'
     +   '<span class="poster-shade"></span>'
     +   '<span class="play-reveal">'+playSvg+'</span>'
@@ -1038,6 +1188,7 @@ function renderHome(){
       +     '<span class="pill">'+esc(featured.year)+'</span>'
       +     '<span class="pill">'+esc(featured.category)+'</span>'
       +     '<span class="pill">'+esc(featured.language)+'</span>'
+      +     (featured.cloud ? '<span class="pill" style="background:rgba(3,105,161,.92);color:#fff">Cloud</span>' : '')
       +     '<span class="pill gold">'+formatViews(featured.views)+' views</span>'
       +   '</div>'
       +   '<p class="hero-desc">'+esc(featured.description || "Press play and enjoy the movie.")+'</p>'
@@ -1179,6 +1330,7 @@ function openWatch(id){
     +     '<h1 class="watch-title">'+esc(movie.title.toUpperCase())+'</h1>'
     +     '<div class="hero-meta" style="margin-top:16px">'
     +       (movie.sample ? '<span class="pill" style="background:rgba(245,197,24,.92);color:#191203">Sample</span>' : '')
+    +       (movie.cloud ? '<span class="pill" style="background:rgba(3,105,161,.92);color:#fff">Cloud</span>' : '')
     +       '<span class="pill red">'+esc(movie.quality)+'</span>'
     +       '<span class="pill">'+esc(movie.year)+'</span>'
     +       '<span class="pill">'+esc(movie.category)+'</span>'
@@ -1189,7 +1341,7 @@ function openWatch(id){
     +     '<div class="info-grid">'
     +       infoCell("Category", movie.category) + infoCell("Year", movie.year)
     +       infoCell("Language", movie.language) + infoCell("Quality", movie.quality)
-    +       infoCell("Subtitles", movie.subtitles || "None") + infoCell("File Size", movie.fileSize ? formatSize(movie.fileSize) : "Sample stream")
+    +       infoCell("Subtitles", movie.subtitles || "None") + infoCell("File Size", movie.fileSize ? formatSize(movie.fileSize) : (movie.cloud ? "Cloud stream" : "Sample stream"))
     +     '</div>'
     +   '</div>'
     + '</div>';
@@ -1234,7 +1386,8 @@ function wirePlayer(movie){
       movie.views = (movie.views || 0) + 1;
       var wv = $("watchViews");
       if(wv) wv.textContent = formatViews(movie.views) + " views";
-      dbPut(movie).then(function(){ renderHome(); renderMovies(); renderSearch(); renderAdmin(); }).catch(function(){});
+      if(movie.cloud){ renderHome(); renderMovies(); renderSearch(); renderAdmin(); }
+      else dbPut(movie).then(function(){ renderHome(); renderMovies(); renderSearch(); renderAdmin(); }).catch(function(){});
     }
   });
   video.addEventListener("pause", function(){
@@ -1288,6 +1441,298 @@ function wirePlayer(movie){
   });
 }
 $("watchBack").addEventListener("click", function(){ showView(lastViewBeforeWatch || "home"); });
+
+/* ---------- Cloud storage (Hugging Face dataset) ---------- */
+function getCloudToken(){
+  try{ return (localStorage.getItem(TOKEN_STORAGE_KEY) || "").trim(); }catch(e){ return ""; }
+}
+function refreshCloudKeyField(){
+  var input = $("cloudKey"), status = $("cloudKeyStatus");
+  if(!input) return;
+  var token = getCloudToken();
+  input.value = token;
+  if(status){
+    status.textContent = token
+      ? "Key saved in this browser. Cloud uploads are ready."
+      : "No key saved yet. Paste your write token to enable cloud uploads.";
+    status.className = "key-status" + (token ? " saved" : "");
+  }
+}
+function setDestination(dest){
+  uploadDestination = dest === "local" ? "local" : "cloud";
+  var cloudBtn = $("destCloudBtn"), localBtn = $("destLocalBtn"), keyWrap = $("cloudKeyWrap");
+  if(cloudBtn){
+    cloudBtn.classList.toggle("active", uploadDestination === "cloud");
+    cloudBtn.setAttribute("aria-pressed", uploadDestination === "cloud" ? "true" : "false");
+  }
+  if(localBtn){
+    localBtn.classList.toggle("active", uploadDestination === "local");
+    localBtn.setAttribute("aria-pressed", uploadDestination === "local" ? "true" : "false");
+  }
+  if(keyWrap) keyWrap.style.display = uploadDestination === "cloud" ? "" : "none";
+  if(!editingId) $("submitLabel").textContent = uploadDestination === "cloud" ? "Cloud Upload Movie" : "Upload Movie";
+}
+function initCloudUploadUi(){
+  $("destCloudBtn").addEventListener("click", function(){
+    if(editingId){ showToast("Editing saves to this browser. Cloud movies are managed from the Admin panel.", true); return; }
+    setDestination("cloud");
+  });
+  $("destLocalBtn").addEventListener("click", function(){
+    if(editingId){ showToast("Editing saves to this browser. Cloud movies are managed from the Admin panel.", true); return; }
+    setDestination("local");
+  });
+  $("cloudKey").addEventListener("input", function(){
+    var value = this.value.trim();
+    try{
+      if(value) localStorage.setItem(TOKEN_STORAGE_KEY, value);
+      else localStorage.removeItem(TOKEN_STORAGE_KEY);
+    }catch(e){}
+    var status = $("cloudKeyStatus");
+    status.textContent = value
+      ? "Key saved in this browser. Cloud uploads are ready."
+      : "No key saved yet. Paste your write token to enable cloud uploads.";
+    status.className = "key-status" + (value ? " saved" : "");
+  });
+  $("cloudKeyClear").addEventListener("click", function(){
+    try{ localStorage.removeItem(TOKEN_STORAGE_KEY); }catch(e){}
+    refreshCloudKeyField();
+    showToast("Cloud Storage Key removed from this browser.");
+  });
+  refreshCloudKeyField();
+  setDestination("cloud");
+}
+function slugifyTitle(title){
+  var slug = String(title || "movie").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  return slug || "movie";
+}
+function fileExtension(file, fallback){
+  var match = /\.([a-z0-9]{2,5})$/i.exec(file && file.name || "");
+  return match ? match[1].toLowerCase() : fallback;
+}
+function bytesToBase64(bytes){
+  var binary = "", chunk = 0x8000;
+  for(var i = 0; i < bytes.length; i += chunk){
+    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  return btoa(binary);
+}
+function bufferToBase64(buffer){ return bytesToBase64(new Uint8Array(buffer)); }
+function textToBase64(text){ return bytesToBase64(new TextEncoder().encode(text)); }
+function hfErrorMessage(action, status, bodyText, token){
+  var detail = String(bodyText || "").replace(/\s+/g, " ").trim().slice(0, 180);
+  if(token) detail = detail.split(token).join("***");
+  var hint = status === 401 || status === 403
+    ? " Check that your Cloud Storage Key is a write token for this account."
+    : "";
+  return new Error(action + " failed (HTTP " + status + ")." + hint + (detail ? " " + detail : ""));
+}
+function hfFetchJson(url, options, action, token){
+  return fetch(url, options).then(function(resp){
+    return resp.text().then(function(text){
+      if(!resp.ok) throw hfErrorMessage(action, resp.status, text, token);
+      if(!text) return {};
+      try{ return JSON.parse(text); }catch(e){ return {}; }
+    });
+  }, function(){
+    throw new Error(action + " failed. Check your internet connection and try again.");
+  });
+}
+function sha256Hex(file){
+  if(!window.crypto || !crypto.subtle) return Promise.reject(new Error("Secure hashing is not available in this browser, so a large cloud upload cannot start. Try a modern browser over HTTPS."));
+  return file.arrayBuffer().then(function(buffer){
+    return crypto.subtle.digest("SHA-256", buffer);
+  }).then(function(hash){
+    return Array.prototype.map.call(new Uint8Array(hash), function(b){
+      return ("0" + b.toString(16)).slice(-2);
+    }).join("");
+  });
+}
+function xhrPutFile(url, headers, file, onProgress){
+  return new Promise(function(resolve, reject){
+    var xhr = new XMLHttpRequest();
+    xhr.open("PUT", url, true);
+    Object.keys(headers || {}).forEach(function(name){
+      try{ xhr.setRequestHeader(name, headers[name]); }catch(e){}
+    });
+    xhr.upload.onprogress = function(e){
+      if(e.lengthComputable && onProgress) onProgress(e.loaded / e.total * 100);
+    };
+    xhr.onload = function(){
+      if(xhr.status >= 200 && xhr.status < 300) resolve();
+      else reject(new Error("Cloud file upload failed (HTTP " + xhr.status + "). Check your Cloud Storage Key and connection, then try again."));
+    };
+    xhr.onerror = function(){
+      reject(new Error("Cloud file upload was interrupted. Check your internet connection and try again."));
+    };
+    xhr.onabort = function(){ reject(new Error("Cloud file upload was cancelled.")); };
+    xhr.send(file);
+  });
+}
+function hfCommitOps(ops, summary, token){
+  var lines = [JSON.stringify({key:"header", value:{summary:summary, description:"SarkarFlix cloud storage"}})];
+  ops.forEach(function(op){ lines.push(JSON.stringify(op)); });
+  return hfFetchJson(HF_API_BASE + "/commit/main", {
+    method:"POST",
+    headers:{
+      "Authorization":"Bearer " + token,
+      "Content-Type":"application/x-ndjson"
+    },
+    body:lines.join("\n") + "\n"
+  }, "Cloud save", token);
+}
+function hfCommitCatalog(catalogMovies, summary, token){
+  var content = textToBase64(JSON.stringify({movies:catalogMovies}, null, 2) + "\n");
+  return hfCommitOps([{key:"file", value:{path:"catalog.json", content:content}}], summary, token);
+}
+function prepareCloudFileOps(items, token, progressFor){
+  /* items: [{file, path, kind}] — preupload decides regular vs LFS per file. */
+  var sampleChain = Promise.resolve([]);
+  items.forEach(function(item){
+    sampleChain = sampleChain.then(function(metas){
+      return item.file.slice(0, 512).arrayBuffer().then(function(buffer){
+        metas.push({path:item.path, size:item.file.size, sample:bufferToBase64(buffer)});
+        return metas;
+      });
+    });
+  });
+  return sampleChain.then(function(metas){
+    return hfFetchJson(HF_API_BASE + "/preupload/main", {
+      method:"POST",
+      headers:{
+        "Authorization":"Bearer " + token,
+        "Content-Type":"application/json"
+      },
+      body:JSON.stringify({files:metas})
+    }, "Cloud upload preparation", token);
+  }).then(function(result){
+    var modes = {};
+    (result.files || []).forEach(function(f){ modes[f.path] = f.uploadMode; });
+    var ops = [];
+    var chain = Promise.resolve();
+    items.forEach(function(item, index){
+      chain = chain.then(function(){
+        var range = progressFor(item, index);
+        var mode = modes[item.path] || (item.file.size > 10000000 ? "lfs" : "regular");
+        var label = item.kind === "poster" ? "poster" : "movie";
+        if(mode !== "lfs"){
+          setProgress(range[0], "Uploading " + label + " to cloud (" + formatSize(item.file.size) + ")...");
+          return item.file.arrayBuffer().then(function(buffer){
+            ops.push({key:"file", value:{path:item.path, content:bufferToBase64(buffer)}});
+            setProgress(range[1], "Uploaded " + label + " to cloud.");
+          });
+        }
+        setProgress(range[0], "Preparing large " + label + " file for cloud upload...");
+        return sha256Hex(item.file).then(function(oid){
+          item.oid = oid;
+          return hfFetchJson(HF_LFS_BATCH_URL, {
+            method:"POST",
+            headers:{
+              "Authorization":"Bearer " + token,
+              "Content-Type":"application/vnd.git-lfs+json",
+              "Accept":"application/vnd.git-lfs+json"
+            },
+            body:JSON.stringify({
+              operation:"upload",
+              transfers:["basic"],
+              objects:[{oid:oid, size:item.file.size}]
+            })
+          }, "Cloud large-file setup", token);
+        }).then(function(batch){
+          var object = batch && batch.objects && batch.objects[0];
+          if(!object) throw new Error("Cloud large-file setup returned no upload slot. Please try again.");
+          if(object.error) throw new Error("Cloud large-file setup failed: " + (object.error.message || "unknown error"));
+          var upload = object.actions && object.actions.upload;
+          if(!upload || !upload.href){
+            /* Already present in cloud storage — nothing to send. */
+            setProgress(range[1], "This " + label + " file is already in cloud storage.");
+            return null;
+          }
+          setProgress(range[0], "Uploading " + label + " to cloud (" + formatSize(item.file.size) + ")...");
+          return xhrPutFile(upload.href, upload.header || {}, item.file, function(pct){
+            setProgress(range[0] + (range[1] - range[0]) * pct / 100,
+              "Uploading " + label + " to cloud (" + formatSize(item.file.size) + ")...");
+          });
+        }).then(function(){
+          ops.push({key:"lfsFile", value:{path:item.path, algo:"sha256", oid:item.oid, size:item.file.size}});
+          setProgress(range[1], "Uploaded " + label + " to cloud.");
+        });
+      });
+    });
+    return chain.then(function(){ return ops; });
+  });
+}
+function cloudUploadMovie(fields){
+  var token = getCloudToken();
+  if(!token) return Promise.reject(new Error("Paste your Cloud Storage Key first, then upload again."));
+  var timestamp = Date.now();
+  var slug = slugifyTitle(fields.title);
+  var videoPath = "movies/" + slug + "-" + timestamp + "." + fileExtension(pendingMovieFile, "mp4");
+  var posterPath = pendingPosterFile
+    ? "posters/" + slug + "-" + timestamp + "." + fileExtension(pendingPosterFile, "jpg")
+    : "";
+  var items = [{file:pendingMovieFile, path:videoPath, kind:"movie"}];
+  if(pendingPosterFile) items.push({file:pendingPosterFile, path:posterPath, kind:"poster"});
+  var entry = {
+    id:"cloud-" + timestamp + "-" + Math.random().toString(36).slice(2, 8),
+    title:fields.title,
+    description:fields.description,
+    category:fields.category,
+    year:fields.year,
+    language:fields.language,
+    quality:fields.quality,
+    subtitles:fields.subtitles,
+    poster:posterPath,
+    video:videoPath,
+    views:0,
+    addedAt:new Date(timestamp).toISOString(),
+    fileSize:pendingMovieFile.size
+  };
+  setProgress(2, "Preparing cloud upload...");
+  return prepareCloudFileOps(items, token, function(item){
+    if(item.kind === "poster") return [80, 88];
+    return posterPath ? [5, 80] : [5, 88];
+  }).then(function(ops){
+    setProgress(90, "Saving movie files to cloud storage...");
+    return hfCommitOps(ops, "Upload cloud movie: " + fields.title, token);
+  }).then(function(){
+    setProgress(94, "Adding movie to the public catalog...");
+    return fetchCloudCatalogRaw().then(function(catalog){
+      var list = catalog.movies.filter(function(m){ return !m || m.id !== entry.id; });
+      list.push(entry);
+      return hfCommitCatalog(list, "Add to catalog: " + fields.title, token).then(function(){ return list; });
+    }).catch(function(err){
+      throw new Error("The movie file reached cloud storage, but adding it to the public catalog failed. " + err.message);
+    });
+  }).then(function(){
+    setProgress(100, "Done! This movie is now visible to everyone.");
+    return normalizeCloudMovie(entry, 0);
+  });
+}
+function handleCloudSubmit(fields){
+  var submitBtn = $("submitBtn");
+  submitBtn.disabled = true;
+  $("submitLabel").textContent = "Uploading to Cloud...";
+  setProgress(0, "Starting cloud upload...");
+  cloudUploadMovie(fields).then(function(movie){
+    if(movie){
+      cloudMovies = cloudMovies.filter(function(m){ return m.id !== movie.id; });
+      cloudMovies.unshift(movie);
+      mergeMovies();
+    }
+    renderAll();
+    resetUploadForm();
+    showToast("Movie uploaded to cloud. It is now visible to everyone.");
+    showView("home");
+  }).catch(function(err){
+    submitBtn.disabled = false;
+    $("submitLabel").textContent = "Cloud Upload Movie";
+    setProgress(0, "Cloud upload failed. Fix the problem below and try again.");
+    $("progressFill").style.width = "0%";
+    $("progressPct").textContent = "0%";
+    showToast(err && err.message ? err.message : "Cloud upload failed. Please try again.", true);
+    if(!getCloudToken()) $("cloudKey").focus();
+  });
+}
 
 /* ---------- Upload ---------- */
 function fillCategorySelect(){
@@ -1384,6 +1829,8 @@ function resetUploadForm(){
   $("submitLabel").textContent = "Upload Movie";
   $("cancelEdit").style.display = "none";
   $("submitBtn").disabled = false;
+  refreshCloudKeyField();
+  setDestination("cloud");
 }
 $("cancelEdit").addEventListener("click", function(){ resetUploadForm(); showView("admin"); });
 
@@ -1397,6 +1844,18 @@ $("uploadForm").addEventListener("submit", function(e){
   if(!existing && !pendingMovieFile){
     showToast("Please choose the movie file (MP4 or WebM) first.", true);
     movieDrop.scrollIntoView({behavior:"smooth", block:"center"});
+    return;
+  }
+  if(!existing && uploadDestination === "cloud"){
+    handleCloudSubmit({
+      title:title,
+      description:$("fDesc").value.trim(),
+      category:$("fCategory").value,
+      year:year,
+      language:$("fLanguage").value,
+      quality:$("fQuality").value,
+      subtitles:$("fSubtitles").value
+    });
     return;
   }
   var submitBtn = $("submitBtn");
@@ -1441,9 +1900,9 @@ $("uploadForm").addEventListener("submit", function(e){
     return dbPut(movie);
   }).then(function(){
     setProgress(100, "Done!");
-    var idx = movies.findIndex(function(m){ return m.id === movie.id; });
-    if(idx >= 0) movies[idx] = movie; else movies.unshift(movie);
-    movies.sort(function(a,b){ return b.createdAt - a.createdAt; });
+    var idx = localMovies.findIndex(function(m){ return m.id === movie.id; });
+    if(idx >= 0) localMovies[idx] = movie; else localMovies.unshift(movie);
+    mergeMovies();
     renderAll();
     var wasEdit = !!existing;
     resetUploadForm();
@@ -1466,23 +1925,24 @@ function renderAdmin(){
   $("adminStats").innerHTML =
     statCard("Total Movies", movies.length)
     + statCard("Total Views", formatViews(totalViews))
-    + statCard("Categories", Object.keys(catsUsed).length)
-    + statCard("Storage Used", storage ? formatSize(storage) : "0 MB");
+    + statCard("Cloud Movies", movies.filter(function(m){ return m.cloud; }).length)
+    + statCard("Local Storage", storage ? formatSize(storage) : "0 MB");
   if(!movies.length){
     $("adminList").innerHTML = emptyHtml("No movies in your library","Upload your first movie and manage it from here.","Upload Movie","upload");
     return;
   }
   $("adminList").innerHTML = '<div class="admin-list">' + movies.map(function(m){
     return '<div class="admin-row">'
-      + '<div class="admin-thumb">'+posterHtml(m)+(m.sample ? '<span class="sample-tag">Sample</span>' : '')+'</div>'
+      + '<div class="admin-thumb">'+posterHtml(m)+(m.sample ? '<span class="sample-tag">Sample</span>' : '')+(m.cloud ? '<span class="cloud-tag">Cloud</span>' : '')+'</div>'
       + '<div class="admin-main"><h3>'+esc(m.title)+'</h3>'
       +   '<div class="admin-meta"><span>'+esc(m.year)+'</span><span>'+esc(m.category)+'</span><span>'+esc(m.language)+'</span>'
       +   '<span>'+esc(m.quality)+'</span><span>'+formatViews(m.views)+' views</span>'
-      +   '<span>'+(m.fileSize ? formatSize(m.fileSize) : "Sample stream")+'</span></div></div>'
+      +   '<span>'+(m.fileSize ? formatSize(m.fileSize) : (m.cloud ? "Cloud stream" : "Sample stream"))+'</span>'
+      +   '<span>'+(m.cloud ? "Visible to everyone" : (m.sample ? "Sample" : "This browser only"))+'</span></div></div>'
       + '<div class="admin-actions">'
       +   '<button class="btn btn-watch btn-sm" data-watch="'+esc(m.id)+'">Watch</button>'
-      +   '<button class="btn btn-edit btn-sm" data-edit="'+esc(m.id)+'">Edit</button>'
-      +   '<button class="btn btn-delete btn-sm" data-delete="'+esc(m.id)+'">Delete</button>'
+      +   (m.cloud ? '' : '<button class="btn btn-edit btn-sm" data-edit="'+esc(m.id)+'">Edit</button>')
+      +   '<button class="btn btn-delete btn-sm" data-delete="'+esc(m.id)+'">'+(m.cloud ? "Remove" : "Delete")+'</button>'
       + '</div></div>';
   }).join("") + '</div>';
 }
@@ -1497,8 +1957,11 @@ document.addEventListener("click", function(e){
     deleteTargetId = del.getAttribute("data-delete");
     var movie = movies.filter(function(m){ return m.id === deleteTargetId; })[0];
     $("deleteText").textContent = movie
-      ? '"' + movie.title + '" will be removed from SarkarFlix' + (movie.sample ? "." : " and deleted from this browser.")
+      ? (movie.cloud
+          ? '"' + movie.title + '" will be removed from the SarkarFlix catalog for all visitors. The video file itself stays in cloud storage.'
+          : '"' + movie.title + '" will be removed from SarkarFlix' + (movie.sample ? "." : " and deleted from this browser."))
       : "This movie will be removed from SarkarFlix.";
+    $("deleteConfirm").textContent = movie && movie.cloud ? "Remove from Catalog" : "Delete";
     $("deleteModal").classList.add("show");
   }
 });
@@ -1512,10 +1975,42 @@ $("deleteModal").addEventListener("click", function(e){
 $("deleteConfirm").addEventListener("click", function(){
   if(!deleteTargetId) return;
   var id = deleteTargetId;
+  var movie = movies.filter(function(m){ return m.id === id; })[0];
   deleteTargetId = null;
   $("deleteModal").classList.remove("show");
+  if(movie && movie.cloud){
+    var token = getCloudToken();
+    if(!token){
+      showToast("Paste your Cloud Storage Key on the Upload page first, then remove this cloud movie.", true);
+      setDestination("cloud");
+      showView("upload");
+      setTimeout(function(){ $("cloudKey").focus(); }, 60);
+      return;
+    }
+    var confirmBtn = $("deleteConfirm");
+    confirmBtn.disabled = true;
+    confirmBtn.textContent = "Removing...";
+    fetchCloudCatalogRaw().then(function(catalog){
+      var list = catalog.movies.filter(function(m){ return !m || String(m.id) !== String(id); });
+      if(list.length === catalog.movies.length) return null;
+      return hfCommitCatalog(list, "Remove from catalog: " + movie.title, token);
+    }).then(function(){
+      cloudMovies = cloudMovies.filter(function(m){ return m.id !== id; });
+      mergeMovies();
+      if(posterUrlCache[id]){ URL.revokeObjectURL(posterUrlCache[id]); delete posterUrlCache[id]; }
+      renderAll();
+      showToast("Movie removed from the cloud catalog. It is no longer visible to visitors.");
+    }).catch(function(err){
+      showToast(err && err.message ? err.message : "Removing the cloud movie failed. Please try again.", true);
+    }).then(function(){
+      confirmBtn.disabled = false;
+      confirmBtn.textContent = "Delete";
+    });
+    return;
+  }
   dbDelete(id).then(function(){
-    movies = movies.filter(function(m){ return m.id !== id; });
+    localMovies = localMovies.filter(function(m){ return m.id !== id; });
+    mergeMovies();
     if(posterUrlCache[id]){ URL.revokeObjectURL(posterUrlCache[id]); delete posterUrlCache[id]; }
     renderAll();
     showToast("Movie deleted.");
@@ -1544,6 +2039,8 @@ function startEdit(id){
   $("uploadTitle").innerHTML = 'EDIT <span class="accent">MOVIE</span>';
   $("submitLabel").textContent = "Save Changes";
   $("cancelEdit").style.display = "";
+  setDestination("local");
+  $("submitLabel").textContent = "Save Changes";
   showView("upload");
 }
 
@@ -1561,6 +2058,7 @@ function showSkeletons(){
   $("popularRow").innerHTML = skel;
 }
 fillCategorySelect();
+initCloudUploadUi();
 showSkeletons();
 var startView = (location.hash || "#home").replace("#","");
 if(["home","movies","search","upload","admin"].indexOf(startView) === -1) startView = "home";
